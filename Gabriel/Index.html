@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Padaria Delícia</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f5f5f5;
+}
+
+header {
+    background: #ea1d2c;
+    color: white;
+    padding: 15px;
+    font-size: 20px;
+}
+
+.search {
+    padding: 10px;
+}
+
+.search input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+.categoria {
+    padding: 10px;
+    font-weight: bold;
+}
+
+.produto {
+    background: white;
+    margin: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.btn {
+    background: #ea1d2c;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+}
+
+.carrinho-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #ea1d2c;
+    color: white;
+    padding: 15px;
+    border-radius: 50px;
+}
+
+.carrinho {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height: 75%;
+    background: white;
+    display: none;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+.total {
+    font-weight: bold;
+}
+
+.finalizar {
+    width: 100%;
+    background: #ea1d2c;
+    color: white;
+    padding: 12px;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<header>🍞 Padaria Delícia</header>
+
+<div class="search">
+<input type="text" placeholder="Buscar produto..." onkeyup="buscar(this.value)">
+</div>
+
+<div id="listaProdutos"></div>
+
+<div class="carrinho-btn" onclick="abrirCarrinho()">
+🛒 <span id="qtd">0</span>
+</div>
+
+<div class="carrinho" id="carrinho">
+<h3>Seu pedido</h3>
+<div id="itens"></div>
+
+<p>Entrega: R$ <span id="entrega">5.00</span></p>
+<p class="total" id="total"></p>
+
+<input id="nome" placeholder="Seu nome">
+<input id="endereco" placeholder="Endereço">
+
+<button class="finalizar" onclick="finalizar()">Finalizar Pedido</button>
+</div>
+
+<script>
+let produtos = [
+{nome:"Pão Francês", preco:0.8, cat:"Pães"},
+{nome:"Pão Integral", preco:6, cat:"Pães"},
+{nome:"Bolo Chocolate", preco:25, cat:"Bolos"},
+{nome:"Bolo Cenoura", preco:20, cat:"Bolos"}
+];
+
+let carrinho = [];
+
+function renderProdutos(lista){
+    let html = "";
+    let categorias = [...new Set(lista.map(p=>p.cat))];
+
+    categorias.forEach(cat=>{
+        html += `<div class="categoria">${cat}</div>`;
+        lista.filter(p=>p.cat===cat).forEach(p=>{
+            html += `
+            <div class="produto">
+                ${p.nome} - R$ ${p.preco}
+                <button class="btn" onclick="add('${p.nome}',${p.preco})">+</button>
+            </div>`;
+        });
+    });
+
+    document.getElementById("listaProdutos").innerHTML = html;
+}
+
+function buscar(texto){
+    let filtrado = produtos.filter(p=>p.nome.toLowerCase().includes(texto.toLowerCase()));
+    renderProdutos(filtrado);
+}
+
+function add(nome, preco){
+    let item = carrinho.find(i=>i.nome===nome);
+    if(item) item.qtd++;
+    else carrinho.push({nome, preco, qtd:1});
+    atualizar();
+}
+
+function atualizar(){
+    document.getElementById("qtd").innerText = carrinho.reduce((s,i)=>s+i.qtd,0);
+
+    let itens = "";
+    let total = 0;
+
+    carrinho.forEach(i=>{
+        total += i.preco * i.qtd;
+        itens += `<div>${i.nome} x${i.qtd}</div>`;
+    });
+
+    let entrega = 5;
+
+    document.getElementById("itens").innerHTML = itens;
+    document.getElementById("total").innerText = "Total: R$ " + (total+entrega).toFixed(2);
+}
+
+function abrirCarrinho(){
+    let c = document.getElementById("carrinho");
+    c.style.display = c.style.display==="block"?"none":"block";
+}
+
+function finalizar(){
+    let nome = document.getElementById("nome").value;
+    let endereco = document.getElementById("endereco").value;
+
+    let numero = "5514999999999";
+
+    let msg = "*Pedido - Padaria*%0A%0A";
+
+    carrinho.forEach(i=>{
+        msg += `- ${i.nome} x${i.qtd}%0A`;
+    });
+
+    let total = carrinho.reduce((s,i)=>s+i.preco*i.qtd,0)+5;
+
+    msg += `%0ATotal: R$ ${total.toFixed(2)}`;
+    msg += `%0AEntrega: R$ 5,00`;
+    msg += `%0A%0ACliente: ${nome}`;
+    msg += `%0AEndereço: ${endereco}`;
+
+    window.open(`https://wa.me/${numero}?text=${msg}`);
+}
+
+renderProdutos(produtos);
+</script>
+
+</body>
+</html>
